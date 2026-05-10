@@ -147,8 +147,7 @@ async def get_db_context():
         await session.close()
 
 
-def health_check() -> bool:
-    import asyncio
+async def health_check() -> bool:
     try:
         engine = get_engine()
         async with engine.connect() as conn:
