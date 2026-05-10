@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: dlhub
+      POSTGRES_PASSWORD: dlhub123
+      POSTGRES_DB: dlhub
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - dlxhub_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dlhub"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    networks:
+      - dlxhub_network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://dlhub:dlhub123@postgres:5432/dlhub
+      REDIS_URL: redis://redis:6379/0
+      DOWNLOAD_DIR: /downloads
+      TEMP_DIR: /tmp/dlhub
+    volumes:
+      - downloads:/downloads
+      - ./cookies.txt:/cookies.txt:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - dlxhub_network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  downloads:
+
+networks:
+  dlxhub_network:
+    driver: bridge
