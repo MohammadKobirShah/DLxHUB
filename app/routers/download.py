@@ -25,7 +25,6 @@ from app.schemas.request import (
 )
 from app.schemas.response import JobResponse, JobStatusResponse, JobListResponse, FormatListResponse
 from app.services.ytdl import ytdlp_service, VIDEO_QUALITY_PRESETS, AUDIO_FORMAT_PRESETS
-from app.services.metrics import track_download_start
 from app.utils.sanitizer import sanitize_filename
 
 logger = logging.getLogger(__name__)
@@ -75,8 +74,6 @@ async def _process_download(job_id: uuid.UUID, url: str, download_type: str, **k
             job.status = DownloadStatus.PROCESSING
             job.started_at = datetime.utcnow()
             db.commit()
-            
-            await track_download_start()
             
             result = await ytdlp_service.download(
                 url=str(url),

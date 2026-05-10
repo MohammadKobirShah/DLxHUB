@@ -1,7 +1,10 @@
 {
   "$schema": "https://railway.app/schema.json",
   "build": {
-    "builder": "NIXPACKS"
+    "builder": "NIXPACKS",
+    "nixpacksPlan": {
+      "pkgs": ["yt-dlp", "ffmpeg"]
+    }
   },
   "deploy": {
     "numReplicas": 1,
