@@ -1,6 +1,6 @@
 """
 DL x HUB - Async PostgreSQL Connection Pool
-============================================
+===========================================
 SQLAlchemy async engine with proper connection pooling and lifecycle management.
 
 Developer: Md Kobir Shah
@@ -17,10 +17,9 @@ from sqlalchemy.ext.asyncio import (
     async_sessionmaker,
 )
 from sqlalchemy.pool import AsyncAdaptedQueuePool
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
 
 from app.config import settings
+from app.database.base import Base
 
 logger = logging.getLogger(__name__)
 
@@ -78,16 +77,6 @@ def get_async_session_maker():
             autoflush=False,
         )
     return _async_session_maker
-
-
-class Base:
-    metadata = None
-
-
-def init_metadata():
-    from app.models import Job, File
-    from app.database.base import Base as DBBase
-    Base.metadata = DBBase.metadata
 
 
 async def init_db():

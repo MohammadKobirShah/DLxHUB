@@ -1,6 +1,6 @@
 """
 DL x HUB - Database Package
-==========================
+===========================
 Database connection and session management.
 
 Developer: Md Kobir Shah
@@ -15,8 +15,8 @@ from app.database.connection import (
     init_db,
     close_db,
     health_check as health_check_async,
-    Base,
 )
+from app.database.base import Base
 from app.database.sync_connection import (
     get_sync_engine,
     get_db_sync,
