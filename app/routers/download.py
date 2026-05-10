@@ -112,33 +112,39 @@ async def download_video(
     background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db)
 ):
-    if not _validate_url(str(request.url)):
-        raise HTTPException(status_code=400, detail="Invalid or blocked URL")
-    
-    params = {
-        "format": request.format or "mp4",
-        "quality": request.quality,
-        "filename": request.filename,
-        "thumbnail": request.thumbnail,
-        "metadata": request.metadata,
-        "chapters": request.chapters,
-        "subtitles": request.subtitles,
-    }
-    
-    job = await _create_job(db, str(request.url), DownloadType.VIDEO, params)
-    
-    background_tasks.add_task(
-        _process_download, job.id, str(request.url), "video",
-        quality=params["quality"], format=params["format"],
-        filename=params["filename"], thumbnail=params["thumbnail"],
-        metadata=params["metadata"], chapters=params["chapters"], subtitles=params["subtitles"]
-    )
-    
-    return JobResponse(
-        job_id=str(job.id), status=job.status.value, url=str(request.url),
-        job_type=job.job_type.value, message="Video download started",
-        created_at=job.created_at.isoformat()
-    )
+    try:
+        if not _validate_url(str(request.url)):
+            raise HTTPException(status_code=400, detail="Invalid or blocked URL")
+        
+        params = {
+            "format": request.format or "mp4",
+            "quality": request.quality,
+            "filename": request.filename,
+            "thumbnail": request.thumbnail,
+            "metadata": request.metadata,
+            "chapters": request.chapters,
+            "subtitles": request.subtitles,
+        }
+        
+        job = await _create_job(db, str(request.url), DownloadType.VIDEO, params)
+        
+        background_tasks.add_task(
+            _process_download, job.id, str(request.url), "video",
+            quality=params["quality"], format=params["format"],
+            filename=params["filename"], thumbnail=params["thumbnail"],
+            metadata=params["metadata"], chapters=params["chapters"], subtitles=params["subtitles"]
+        )
+        
+        return JobResponse(
+            job_id=str(job.id), status=job.status.value, url=str(request.url),
+            job_type=job.job_type.value, message="Video download started",
+            created_at=job.created_at.isoformat()
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Download video error: {str(e)}", exc_info=True)
+        raise HTTPException(status_code=500, detail=f"Download failed: {str(e)}")
 
 
 @router.post("/download/audio", response_model=JobResponse)

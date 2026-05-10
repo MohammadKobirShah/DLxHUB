@@ -92,11 +92,24 @@ class YTDLPService:
     def __init__(self):
         self.download_dir = settings.DOWNLOAD_DIR
         self.temp_dir = settings.TEMP_DIR
-        self.cookies_file = settings.COOKIES_FILE if os.path.exists(settings.COOKIES_FILE) else None
+        self.cookies_file = None
         self._ytdlp_path = None
         
-        os.makedirs(self.download_dir, exist_ok=True)
-        os.makedirs(self.temp_dir, exist_ok=True)
+        try:
+            if os.path.exists(settings.COOKIES_FILE):
+                self.cookies_file = settings.COOKIES_FILE
+        except Exception:
+            pass
+        
+        try:
+            os.makedirs(self.download_dir, exist_ok=True)
+        except Exception:
+            pass
+        
+        try:
+            os.makedirs(self.temp_dir, exist_ok=True)
+        except Exception:
+            pass
     
     @property
     def ytdlp_path(self) -> str:
